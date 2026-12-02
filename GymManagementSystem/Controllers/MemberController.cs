@@ -48,5 +48,61 @@ namespace GymManagementSystem.Controllers
             TempData["SuccessMessage"] = "Member Created Successfully.";
             return RedirectToAction(nameof(Index));
         }
+
+        public async Task<IActionResult> Edit(int id, CancellationToken ct)
+        {
+            var member = await _memberService.GetMemberToUpdateAsync(id, ct);
+
+            if(member is null)
+            {
+                TempData["ErrorMessage"] = "Member Not Found!";
+                return RedirectToAction(nameof(Index));
+            }
+            return View(member);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Edit([FromRoute] int id, UpdateMemberViewModel model, CancellationToken ct)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var result = await _memberService.UpdateMemberAsync(id, model, ct);
+
+            if(!result)
+            {
+                ModelState.AddModelError("", "Email address or Phone number is already Exist!");
+                return View(model);
+            }
+
+            TempData["SuccessMessage"] = "Member Updated Successfully.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        public async Task<IActionResult> Delete(int id, CancellationToken ct)
+        {
+            var member = await _memberService.GetMemberDetailsAsync(id, ct);
+
+            if(member is null)
+            {
+                TempData["ErrorMessage"] = "Member Not Found!";
+                return RedirectToAction(nameof(Index));
+            }
+            return View(member);
+        }
+
+        [HttpPost]
+        [ActionName("Delete")]
+        public async Task<IActionResult> DeleteConfirm([FromRoute] int id, CancellationToken ct)
+        {
+            var result = await _memberService.DeleteMemberAsync(id, ct);
+
+            if(result)
+                TempData["SuccessMessage"] = "Member Deleted Successfully.";
+            else
+                TempData["ErrorMessage"] = "Can't delete this Member!";
+
+            return RedirectToAction(nameof(Index));
+        }
     }
 }
