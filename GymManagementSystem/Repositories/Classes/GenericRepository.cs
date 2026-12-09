@@ -50,7 +50,7 @@ namespace GymManagementSystem.Repositories.Classes
         {
             try
             {
-                return await _dbContext.SaveChangesAsync();
+                return await _dbContext.SaveChangesAsync(ct);
             }catch(DbUpdateException ex)
             {
                 Console.WriteLine(ex);

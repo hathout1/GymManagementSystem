@@ -12,12 +12,18 @@ namespace GymManagementSystem.Services.Classes
         private readonly IMemberRepository _memberRepo;
         private readonly IMembershipRepository _membershipRepo;
         private readonly IMapper _mapper;
+        private readonly IAttachmentService _attachmentService;
+        private const string PhotosFolder = "MembersPhotos";
 
-        public MemberService(IMemberRepository memberRepo, IMembershipRepository membershipRepo, IMapper mapper)
+        public MemberService(IMemberRepository memberRepo,
+                             IMembershipRepository membershipRepo,
+                             IMapper mapper,
+                             IAttachmentService attachmentService)
         {
             _memberRepo = memberRepo;
             _membershipRepo = membershipRepo;
             _mapper = mapper;
+            _attachmentService = attachmentService;
         }
 
         public async Task<bool> CreateMemberAsync(CreateMemberViewModel model, CancellationToken ct = default)
@@ -34,9 +40,17 @@ namespace GymManagementSystem.Services.Classes
             if (isEmailExists)
                 return false;
 
+            await using var photoStream = model.PhotoFile.OpenReadStream();
+            var photo = await _attachmentService.UploadAsync(photoStream, model.PhotoFile.FileName, PhotosFolder, ct);
+            if(string.IsNullOrEmpty(photo))
+                return false;
+
             var member = _mapper.Map<Member>(model);
+            member.PhotoUrl = photo;
 
             var result = await _memberRepo.AddAsync(member, ct);
+            if(result == 0)
+                _attachmentService.Delete(photo, PhotosFolder);
 
             return result > 0;
         }
@@ -51,7 +65,12 @@ namespace GymManagementSystem.Services.Classes
             if (hasCurrentMemberships)
                 return false;
 
-            return await _memberRepo.DeleteAsync(member, ct) > 0;
+            var result = await _memberRepo.DeleteAsync(member, ct) > 0;
+            if (result)
+                _attachmentService.Delete(member.PhotoUrl, PhotosFolder);
+
+            return result;
+
         }
 
         public async Task<IEnumerable<MemberViewModel>> GetAllMembersAsync(CancellationToken ct)
@@ -96,6 +115,11 @@ namespace GymManagementSystem.Services.Classes
 
             var result = await _memberRepo.UpdateAsync(ct);
             return result > 0;
+        }
+
+        public async Task<string?> GetMemberPhotoAsync(int memberId, CancellationToken ct = default)
+        {
+            return await _memberRepo.GetPhotoAsync(memberId, ct);
         }
     }
 }
