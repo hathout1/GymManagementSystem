@@ -1,10 +1,12 @@
 ﻿using GymManagementSystem.Services.Interfaces;
 using GymManagementSystem.ViewModels.Membership;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GymManagementSystem.Controllers
 {
+    [Authorize]
     public class MembershipController : Controller
     {
         private readonly IMembershipService _membershipService;
@@ -52,9 +54,9 @@ namespace GymManagementSystem.Controllers
             return View(model);
         }
         [HttpPost]
-        public async Task<IActionResult> Cancel(int memberId, CancellationToken ct)
+        public async Task<IActionResult> Cancel(int id, CancellationToken ct)
         {
-            var result = await _membershipService.CancelMembershipAsync(memberId, ct);
+            var result = await _membershipService.CancelMembershipAsync(id, ct);
             if (result)
             {
                 TempData["SuccessMessage"] = "Membership canceled successfully.";

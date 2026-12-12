@@ -1,9 +1,11 @@
 ﻿using GymManagementSystem.Services.Interfaces;
 using GymManagementSystem.ViewModels.Plan;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GymManagementSystem.Controllers
 {
+    [Authorize]
     public class PlanController : Controller
     {
         private readonly IPlanService _planService;

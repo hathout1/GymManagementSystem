@@ -21,9 +21,9 @@ namespace GymManagementSystem.Services.Classes
             _planRepo = planRepo;
         }
 
-        public async Task<bool> CancelMembershipAsync(int memberId, CancellationToken ct = default)
+        public async Task<bool> CancelMembershipAsync(int id, CancellationToken ct = default)
         {
-            var membership = await _membershipRepo.FirstOrDefaultAsync(M => M.MemberId == memberId && M.EndDate > DateTime.Now, true, ct);
+            var membership = await _membershipRepo.FirstOrDefaultAsync(M => M.Id == id && M.EndDate > DateTime.Now, true, ct);
             if (membership is null)
                 return false;
 
